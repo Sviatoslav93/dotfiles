@@ -16,10 +16,8 @@ export LANG=en_US.UTF-8
 # Better defaults
 export LESS="-R"
 
-# Personal bin
-export PATH="$HOME/.local/bin:$PATH"
-# .NET global tools
-export PATH="$PATH:$HOME/.dotnet/tools"
+# PATH (~/.local/bin, .NET tools, nvm's node) is set in ~/.zshenv so
+# non-interactive shells get it too.
 
 # Qt apps: native Wayland
 [[ $XDG_SESSION_TYPE == wayland ]] && export QT_QPA_PLATFORM=wayland
