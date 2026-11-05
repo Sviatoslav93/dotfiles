@@ -9,7 +9,7 @@ Tracked in ~/dotfiles (`claude/.claude/CLAUDE.md`); project CLAUDE.md files take
 - Node via nvm (default 24), pnpm via corepack. .NET 8 SDK installed.
 
 ## Git
-- Commits are SSH-signed automatically; never pass `--no-gpg-sign` or `-c commit.gpgsign=false`.
+- Never bypass commit signing (`--no-gpg-sign`, `-c commit.gpgsign=false`) or hooks (`--no-verify`).
 - `pull.rebase=true`; never force-push a shared branch without asking.
 - Never commit `.env*`, credentials, or `CLAUDE.local.md`.
 
