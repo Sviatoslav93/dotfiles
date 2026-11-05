@@ -28,3 +28,4 @@ syncthing
 shellcheck
 direnv
 libnotify-bin
+zram-tools

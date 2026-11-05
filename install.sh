@@ -87,6 +87,18 @@ setup_syncthing() {
   systemctl --user enable --now syncthing.service
 }
 
+# Compressed swap in RAM (zram, zstd ~3x): far faster than the disk swap file
+# under memory pressure (browsers + IDEs + several agents). zram-tools is in
+# apt-packages.txt; /swap.img stays as a lower-priority fallback. High
+# swappiness is the usual pairing for zram since swapping to it is cheap.
+setup_zram() {
+  printf 'ALGO=zstd\nPERCENT=50\nPRIORITY=100\n' | sudo tee /etc/default/zramswap >/dev/null
+  echo 'vm.swappiness=150' | sudo tee /etc/sysctl.d/99-zram.conf >/dev/null
+  sudo sysctl -q --system
+  sudo systemctl enable zramswap.service
+  sudo systemctl restart zramswap.service
+}
+
 install_wezterm_ubuntu() {
   command -v wezterm >/dev/null 2>&1 && return
 
@@ -113,6 +125,7 @@ install_packages_ubuntu() {
   install_dotnet_ubuntu
   setup_flatpak
   setup_syncthing
+  setup_zram
   tldr --update
 }
 
