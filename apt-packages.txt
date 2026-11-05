@@ -25,3 +25,6 @@ duf
 atuin
 flatpak
 syncthing
+shellcheck
+direnv
+libnotify-bin

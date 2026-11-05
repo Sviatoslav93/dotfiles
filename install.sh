@@ -135,24 +135,31 @@ install_nerd_font() {
   fi
 }
 
-install_nodejs(){
-  # Download and install nvm:
-  curl -o- https://raw.githubusercontent.com/nvm-sh/nvm/v0.40.5/install.sh | bash
+install_nodejs() {
+  # PROFILE=/dev/null: don't let the nvm installer append to ~/.zshrc/~/.bashrc;
+  # zsh/.zshenv + nvm.zsh already handle PATH and lazy-loading.
+  if [ ! -s "$HOME/.nvm/nvm.sh" ]; then
+    curl -o- https://raw.githubusercontent.com/nvm-sh/nvm/v0.40.5/install.sh | PROFILE=/dev/null bash
+  fi
 
   # in lieu of restarting the shell
   \. "$HOME/.nvm/nvm.sh"
 
-  # Download and install Node.js:
+  # No-op when Node 24 is already installed
   nvm install 24
-
-  # Verify the Node.js version:
-  node -v # Should print "v24.18.0".
-
-  # Download and install pnpm:
   corepack enable pnpm
+}
 
-  # Verify pnpm version:
-  pnpm -v
+# Claude Code (native installer → ~/.local/bin/claude; self-updates)
+install_claude_code() {
+  command -v claude >/dev/null 2>&1 && return
+  curl -fsSL https://claude.ai/install.sh | bash
+}
+
+# uv (→ ~/.local/bin): Python toolchain; many MCP servers run via `uvx`
+install_uv() {
+  command -v uv >/dev/null 2>&1 && return
+  curl -LsSf https://astral.sh/uv/install.sh | env UV_NO_MODIFY_PATH=1 sh
 }
 
 stow_packages() {
@@ -180,6 +187,8 @@ main() {
   install_antidote
   install_nerd_font
   install_nodejs
+  install_claude_code
+  install_uv
 
   stow_packages
 }
