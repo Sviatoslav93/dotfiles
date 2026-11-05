@@ -1,9 +1,21 @@
 #!/bin/bash
+# Claude Code status line. Input JSON schema:
+# https://code.claude.com/docs/en/statusline
 input=$(cat)
 
-MODEL=$(echo "$input" | jq -r '.model.display_name')
-DIR=$(echo "$input" | jq -r '.workspace.current_dir')
-SESSION_ID=$(echo "$input" | jq -r '.session_id')
+# One jq call. Fields are joined with \x1f (unit separator), not tabs: read
+# treats tab as whitespace and would collapse empty fields, shifting the rest.
+IFS=$'\x1f' read -r MODEL DIR SESSION_ID CTX_PCT COST RATE_PCT RATE_RESET < <(
+    echo "$input" | jq -r '[
+        .model.display_name // "",
+        .workspace.current_dir // .cwd // "",
+        .session_id // "",
+        .context_window.used_percentage // "",
+        .cost.total_cost_usd // "",
+        .rate_limits.five_hour.used_percentage // "",
+        .rate_limits.five_hour.resets_at // ""
+    ] | map(tostring) | join("\u001f")'
+)
 
 find /tmp -maxdepth 1 -name 'statusline-git-cache-*' -mmin +1440 -delete 2>/dev/null
 
@@ -20,10 +32,10 @@ cache_is_stale() {
 }
 
 if cache_is_stale; then
-    if git rev-parse --git-dir > /dev/null 2>&1; then
-        BRANCH=$(git branch --show-current 2>/dev/null)
-        STAGED=$(git diff --cached --numstat 2>/dev/null | wc -l | tr -d ' ')
-        MODIFIED=$(git diff --numstat 2>/dev/null | wc -l | tr -d ' ')
+    if git -C "$DIR" rev-parse --git-dir > /dev/null 2>&1; then
+        BRANCH=$(git -C "$DIR" branch --show-current 2>/dev/null)
+        STAGED=$(git -C "$DIR" diff --cached --numstat 2>/dev/null | wc -l | tr -d ' ')
+        MODIFIED=$(git -C "$DIR" diff --numstat 2>/dev/null | wc -l | tr -d ' ')
         echo "$BRANCH|$STAGED|$MODIFIED" > "$CACHE_FILE"
     else
         echo "||" > "$CACHE_FILE"
@@ -32,20 +44,22 @@ fi
 
 IFS='|' read -r BRANCH STAGED MODIFIED < "$CACHE_FILE"
 
-RATE_PCT=$(echo "$input" | jq -r '.rate_limits.five_hour.used_percentage // empty')
-RATE_RESET=$(echo "$input" | jq -r '.rate_limits.five_hour.resets_at // empty')
-
-USAGE=""
-if [ -n "$RATE_PCT" ] && [ -n "$RATE_RESET" ]; then
-    RESET_TIME=$(date -d "@$RATE_RESET" +"%-I:%M%p" | tr 'A-Z' 'a-z')
-    USAGE="$(printf '%.0f' "$RATE_PCT")% | resets: $RESET_TIME"
-fi
-
 if [ -n "$BRANCH" ]; then
     LINE="[$MODEL] 📁 ${DIR##*/} | 🌿 $BRANCH staged:$STAGED modified:$MODIFIED"
 else
     LINE="[$MODEL] 📁 ${DIR##*/}"
 fi
-[ -n "$USAGE" ] && LINE="$LINE | $USAGE"
+
+# Context window fill (input tokens / window size). Null early in a session.
+[ -n "$CTX_PCT" ] && LINE="$LINE | ctx: $(printf '%.0f' "$CTX_PCT")%"
+
+# Client-side cost estimate at list price; resets on /clear
+[ -n "$COST" ] && LINE="$LINE | \$$(printf '%.2f' "$COST")"
+
+# Five-hour rate limit: only on claude.ai plans, after the first response
+if [ -n "$RATE_PCT" ] && [ -n "$RATE_RESET" ]; then
+    RESET_TIME=$(date -d "@$RATE_RESET" +"%-I:%M%p" | tr 'A-Z' 'a-z')
+    LINE="$LINE | $(printf '%.0f' "$RATE_PCT")% | resets: $RESET_TIME"
+fi
 
 echo "$LINE"

@@ -25,6 +25,14 @@
     "anthropic-skills:wismo-drawio-swimlane": "off",
     "anthropic-skills:xlsx": "off"
   },
+  "hooks": {
+    "Notification": [
+      { "hooks": [{ "type": "command", "command": "~/.claude/hooks/notify.sh" }] }
+    ],
+    "Stop": [
+      { "hooks": [{ "type": "command", "command": "~/.claude/hooks/notify.sh" }] }
+    ]
+  },
   "statusLine": {
     "type": "command",
     "command": "~/.claude/statusline.sh"
