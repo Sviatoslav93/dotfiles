@@ -1,4 +1,6 @@
 stow
+zsh
+alacritty
 dconf-cli
 jq
 curl

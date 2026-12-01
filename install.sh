@@ -109,13 +109,14 @@ install_wezterm_ubuntu() {
 }
 
 install_dotnet_ubuntu() {
-  sudo apt install -y dotnet-sdk-8.0
+  sudo apt install -y dotnet-sdk-10.0
 }
 
 install_packages_ubuntu() {
   sudo apt update
   sudo apt install -y $(cat apt-packages.txt)
 
+  install_gcc_ubuntu
   install_bat_symlink_ubuntu
   install_starship_ubuntu
   install_lazygit_ubuntu
