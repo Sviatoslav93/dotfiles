@@ -10,6 +10,11 @@ typeset -U path
 export DOTNET_ROOT="$HOME/.dotnet"
 path=("$HOME/.local/bin" "$DOTNET_ROOT" $path "$DOTNET_ROOT/tools")
 
+# Trust the ASP.NET Core HTTPS dev certificate (`dotnet dev-certs https --trust`
+# puts it in ~/.aspnet/dev-certs/trust) alongside the system CA store. Set here,
+# not in .zshrc, so .NET processes started from non-interactive shells get it too.
+export SSL_CERT_DIR=$HOME/.aspnet/dev-certs/trust:/usr/lib/ssl/certs
+
 # Default nvm node on PATH without sourcing nvm.sh (~400ms). Without this,
 # node/npx only exist in interactive shells and npx-based MCP servers
 # (e.g. Playwright) fail with "npx not found".
