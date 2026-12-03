@@ -12,14 +12,15 @@ end
 vim.opt.rtp:prepend(lazypath)
 
 require("lazy").setup({
-  -- Kanagawa theme (load before other UI plugins).
+  -- GitHub Dark/Light theme (load before other UI plugins). The dark/light
+  -- variant is chosen to follow the terminal in lua/colorscheme.lua.
   {
-    "rebelot/kanagawa.nvim",
+    "projekt0n/github-nvim-theme",
+    name = "github-theme",
     lazy = false,
     priority = 1000,
     config = function()
-      require("kanagawa").setup({ theme = "dragon", background = { dark = "dragon" } })
-      vim.cmd.colorscheme("kanagawa-dragon")
+      require("github-theme").setup({})
     end,
   },
   -- Lua helper library used by many plugins.

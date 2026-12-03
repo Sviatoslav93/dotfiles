@@ -4,37 +4,39 @@ padding.y = 10
 decorations = "Full"
 opacity = 1
 
+# GitHub Dark Default (from Ghostty's built-in theme). Alacritty can't follow
+# GNOME light/dark mode, so this fallback terminal stays dark.
 [colors.primary]
-foreground = "#c5c9c5"
-background = "#181616"
+foreground = "#e6edf3"
+background = "#0d1117"
 
 [colors.cursor]
-text = "#181616"
-cursor = "#ff8a5c"
+text = "#6fc1ff"
+cursor = "#2f81f7"
 
 [colors.selection]
-text = "#c8c093"
-background = "#2d4f67"
+text = "#0d1117"
+background = "#e6edf3"
 
 [colors.normal]
-black = "#0d0c0c"
-red = "#c4746e"
-green = "#8a9a7b"
-yellow = "#c4b28a"
-blue = "#8ba4b0"
-magenta = "#a292a3"
-cyan = "#8ea4a2"
-white = "#c8c093"
+black = "#484f58"
+red = "#ff7b72"
+green = "#3fb950"
+yellow = "#d29922"
+blue = "#58a6ff"
+magenta = "#bc8cff"
+cyan = "#39c5cf"
+white = "#b1bac4"
 
 [colors.bright]
-black = "#a6a69c"
-red = "#e46876"
-green = "#87a987"
-yellow = "#e6c384"
-blue = "#7fb4ca"
-magenta = "#938aa9"
-cyan = "#7aa89f"
-white = "#c5c9c5"
+black = "#6e7681"
+red = "#ffa198"
+green = "#56d364"
+yellow = "#e3b341"
+blue = "#79c0ff"
+magenta = "#d2a8ff"
+cyan = "#56d4dd"
+white = "#ffffff"
 
 [cursor]
 style = { shape = "Beam", blinking = "Never" }

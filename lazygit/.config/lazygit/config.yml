@@ -6,31 +6,16 @@ gui:
   showCommandLog: false
   showIcons: true
   border: rounded
-  theme:
-    activeBorderColor:
-      - "#7fb4ca"
-      - bold
-    inactiveBorderColor:
-      - "#625e5a"
-    searchingActiveBorderColor:
-      - "#e6c384"
-      - bold
-    optionsTextColor:
-      - "#7aa89f"
-    selectedLineBgColor:
-      - "#2d4f67"
-    cherryPickedCommitBgColor:
-      - "#282727"
-    cherryPickedCommitFgColor:
-      - "#938aa9"
-    unstagedChangesColor:
-      - "#e46876"
-    defaultFgColor:
-      - "#c5c9c5"
+  # No custom theme: lazygit's defaults are ANSI colour names, so they follow
+  # the terminal's palette (Ghostty: GitHub Dark/Light per GNOME's mode).
 git:
-  pagers:
+  diffRenderers:
+    # delta can't detect the background inside lazygit's pty, so ask GNOME on
+    # every render (no session D-Bus, e.g. over ssh: fall back to dark).
     - colorArg: always
-      pager: delta --dark --paging=never
+      command: >-
+        sh -c 'case "$(gsettings get org.gnome.desktop.interface color-scheme 2>/dev/null)" in
+        *dark*|"") m=dark;; *) m=light;; esac; exec delta --paging=never --$m'
 os:
   editPreset: nvim
 refresher:

@@ -1,16 +1,14 @@
-# Ghostty config — mirrors alacritty/ (font, Kanagawa Dragon colours, padding).
+# Ghostty config — mirrors alacritty/ (font, padding; alacritty is dark-only).
 # Reload in a running window: ctrl+shift+, ; list options: `ghostty +show-config --default --docs`
 
 # Font
 font-family = "JetBrainsMono Nerd Font Mono"
 font-size = 12
 
-# Colours: built-in Kanagawa Dragon palette, plus the alacritty cursor/selection overrides
-theme = Kanagawa Dragon
-cursor-color = #ff8a5c
-cursor-text = #181616
-selection-background = #2d4f67
-selection-foreground = #c8c093
+# Colours: built-in GitHub themes, picked from GNOME's light/dark setting and
+# switched live. Programs inside follow via OSC 11 / DEC 2031 or the ANSI palette.
+# No cursor/selection overrides here: they would apply to both variants.
+theme = light:GitHub Light Default,dark:GitHub Dark Default
 
 # Cursor
 cursor-style = bar

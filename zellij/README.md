@@ -4,7 +4,7 @@ Terminal multiplexer config. Stowed by `./install.sh` (`stow --no-folding zellij
 
 ## Highlights
 
-- Theme: `kanagawa`
+- Theme: none pinned — Zellij uses its bundled `default` / `default-light` and switches with the terminal's light/dark mode (setting `theme` would pin one and disable that)
 - Default layout: `compact` (thin single-line tab bar, no status bar)
 - `on_force_close "quit"` — closing the terminal window quits Zellij instead of leaving it detached
 - `keybinds clear-defaults=true` — this config replaces Zellij's built-in keymap entirely; nothing below is a factory default
