@@ -6,8 +6,9 @@
 # Drop duplicate PATH entries (nested shells would otherwise keep prepending)
 typeset -U path
 
-# Personal bin, .NET global tools
-path=("$HOME/.local/bin" $path "$HOME/.dotnet/tools")
+# Personal bin, .NET SDKs (installed to ~/.dotnet by install.sh), .NET global tools
+export DOTNET_ROOT="$HOME/.dotnet"
+path=("$HOME/.local/bin" "$DOTNET_ROOT" $path "$DOTNET_ROOT/tools")
 
 # Default nvm node on PATH without sourcing nvm.sh (~400ms). Without this,
 # node/npx only exist in interactive shells and npx-based MCP servers

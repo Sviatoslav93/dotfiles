@@ -6,7 +6,7 @@ Tracked in ~/dotfiles (`claude/.claude/CLAUDE.md`); project CLAUDE.md files take
 - Ubuntu, zsh, GNOME on Wayland. Clipboard: `wl-copy` / `wl-paste`.
 - Debian package names differ: `fd` is `fdfind`, `bat` may be `batcat`.
 - Prefer `rg` over grep and `fdfind` over find. `jq`, `gh`, `delta`, `uv`, `docker` are available.
-- Node via nvm (default 24), pnpm via corepack. .NET 8 SDK installed.
+- Node via nvm (default 24), pnpm via corepack. .NET 10 and 11 SDKs in `~/.dotnet` (dotnet-install.sh, not apt).
 
 ## Git
 - Never bypass commit signing (`--no-gpg-sign`, `-c commit.gpgsign=false`) or hooks (`--no-verify`).

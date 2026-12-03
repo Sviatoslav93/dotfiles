@@ -1,6 +1,7 @@
 stow
 zsh
 alacritty
+ghostty
 dconf-cli
 jq
 curl
@@ -31,3 +32,5 @@ shellcheck
 direnv
 libnotify-bin
 zram-tools
+gnome-tweaks
+gnome-shell-extension-manager
