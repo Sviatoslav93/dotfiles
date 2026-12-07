@@ -1,23 +1,27 @@
--- GitHub Dark/Light Default that follows the terminal (and so GNOME's
--- light/dark mode).
+-- Kanagawa Dragon/Lotus that follows the terminal (and so GNOME's light/dark
+-- mode).
 --
--- github-nvim-theme has no single colorscheme that tracks 'background', and
 -- Nvim's built-in 'background' detection removes itself if anything sets
 -- 'background' during startup (colorschemes do), so instead we read the
 -- terminal's OSC 11 background-colour replies ourselves and pick the variant.
 -- Nvim 0.11 doesn't subscribe to DEC 2031 theme-change notifications, so the
 -- query is re-sent on FocusGained: toggle the GNOME theme, come back, it flips.
 
-local themes = { dark = "github_dark_default", light = "github_light_default" }
+local themes = { dark = "kanagawa-dragon", light = "kanagawa-lotus" }
+
+-- Kanagawa sets g:colors_name to plain "kanagawa" for every variant and leaves
+-- 'background' alone, so track the applied variant here and set 'background'
+-- ourselves (other plugins read it).
+local current
 
 local function apply(bg)
-  local name = themes[bg]
-  if vim.g.colors_name == name then
+  if current == bg then
     return
   end
-  if not pcall(vim.cmd.colorscheme, name) then
+  current = bg
+  vim.o.background = bg
+  if not pcall(vim.cmd.colorscheme, themes[bg]) then
     -- Plugin missing: Nvim's built-in default scheme also follows 'background'.
-    vim.o.background = bg
     if vim.g.colors_name ~= "default" then
       pcall(vim.cmd.colorscheme, "default")
     end

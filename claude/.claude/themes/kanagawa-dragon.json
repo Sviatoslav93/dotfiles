@@ -1,0 +1,24 @@
+{
+  "name": "Kanagawa Dragon",
+  "base": "dark",
+  "overrides": {
+    "text": "#c5c9c5",
+    "inverseText": "#181616",
+    "inactive": "#737c73",
+    "subtle": "#625e5a",
+    "claude": "#b6927b",
+    "suggestion": "#8ba4b0",
+    "permission": "#8ba4b0",
+    "promptBorder": "#625e5a",
+    "planMode": "#8ea4a2",
+    "autoAccept": "#a292a3",
+    "bashBorder": "#a292a3",
+    "success": "#87a987",
+    "error": "#c4746e",
+    "warning": "#c4b28a",
+    "diffAdded": "#2b3328",
+    "diffRemoved": "#43242b",
+    "selectionBg": "#393836",
+    "userMessageBackground": "#282727"
+  }
+}

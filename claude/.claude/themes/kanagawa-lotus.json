@@ -1,0 +1,24 @@
+{
+  "name": "Kanagawa Lotus",
+  "base": "light",
+  "overrides": {
+    "text": "#545464",
+    "inverseText": "#f2ecbc",
+    "inactive": "#8a8980",
+    "subtle": "#a09cac",
+    "claude": "#cc6d00",
+    "suggestion": "#4d699b",
+    "permission": "#4d699b",
+    "promptBorder": "#a09cac",
+    "planMode": "#597b75",
+    "autoAccept": "#624c83",
+    "bashBorder": "#624c83",
+    "success": "#6f894e",
+    "error": "#c84053",
+    "warning": "#77713f",
+    "diffAdded": "#b7d0ae",
+    "diffRemoved": "#d9a594",
+    "selectionBg": "#c9cbd1",
+    "userMessageBackground": "#e5ddb0"
+  }
+}

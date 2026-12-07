@@ -5,17 +5,15 @@
 font-family = "JetBrainsMono Nerd Font Mono"
 font-size = 12
 
-# Colours: built-in GitHub Dark Default / GitHub Light Default, picked from
-# GNOME's light/dark setting and switched live. Programs inside follow via
-# OSC 11 / DEC 2031 or the ANSI palette.
-# No selection overrides here: they would apply to both variants (the cursor
-# colour below is deliberately shared).
-theme = light:GitHub Light Default,dark:GitHub Dark Default
+# Colours: Kanagawa Dragon (dark) / Kanagawa Lotus (light), picked from GNOME's
+# light/dark setting and switched live. Programs inside follow via OSC 11 /
+# DEC 2031 or the ANSI palette. themes/kanagawa-{dragon,lotus} are copies of
+# the built-ins with the cursor in each theme's blue; per-variant colour tweaks
+# belong there, since overrides in this file apply to both variants.
+theme = light:kanagawa-lotus,dark:kanagawa-dragon
 
 # Cursor
 cursor-style = bar
-# Muted slate blue, same as the starship directory segment, in both variants.
-cursor-color = #7e93af
 cursor-style-blink = false
 
 # Window — GTK header bar on, with the tabs merged into it ("tabs" style) to

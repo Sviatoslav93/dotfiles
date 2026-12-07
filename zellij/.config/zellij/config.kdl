@@ -1,39 +1,39 @@
-// GitHub Dark/Light Default, switched with the terminal's light/dark mode
-// (Ghostty follows GNOME). Never set `theme`: it pins one and disables that.
-// Zellij bundles no GitHub themes, so they're defined here (Primer colours;
-// bg = highlight surface, black/white = bar background/text). `green` is
-// Zellij's UI accent (focused frame, active tab), so it's the slate blue used
-// by the prompt directory and Ghostty's cursor instead of GitHub green.
+// Kanagawa Dragon (dark) / Lotus (light), switched with the terminal's
+// light/dark mode (Ghostty follows GNOME). Never set `theme`: it pins one and
+// disables that. Zellij's bundled `kanagawa` isn't Dragon/Lotus, so these are defined here
+// from kanagawa.nvim's palette (bg = highlight surface, black/white = bar
+// background/text). `green` is Zellij's UI accent (focused frame, active tab),
+// so it's the theme's blue, matching the prompt path and Ghostty's cursor.
 themes {
-    github-dark-default {
-        fg "#e6edf3"
-        bg "#30363d"
-        red "#ff7b72"
-        green "#7e93af"
-        yellow "#d29922"
-        blue "#58a6ff"
-        magenta "#bc8cff"
-        orange "#f0883e"
-        cyan "#39c5cf"
-        black "#161b22"
-        white "#e6edf3"
+    kanagawa-dragon {
+        fg "#c5c9c5"
+        bg "#393836"
+        red "#c4746e"
+        green "#8ba4b0"
+        yellow "#c4b28a"
+        blue "#8ba4b0"
+        magenta "#a292a3"
+        orange "#b6927b"
+        cyan "#8ea4a2"
+        black "#1d1c19"
+        white "#c5c9c5"
     }
-    github-light-default {
-        fg "#1f2328"
-        bg "#d0d7de"
-        red "#cf222e"
-        green "#7e93af"
-        yellow "#9a6700"
-        blue "#0969da"
-        magenta "#8250df"
-        orange "#bc4c00"
-        cyan "#1b7c83"
-        black "#f6f8fa"
-        white "#1f2328"
+    kanagawa-lotus {
+        fg "#545464"
+        bg "#dcd5ac"
+        red "#c84053"
+        green "#4d699b"
+        yellow "#77713f"
+        blue "#4d699b"
+        magenta "#b35b79"
+        orange "#cc6d00"
+        cyan "#597b75"
+        black "#e5ddb0"
+        white "#545464"
     }
 }
-theme_dark "github-dark-default"
-theme_light "github-light-default"
+theme_dark "kanagawa-dragon"
+theme_light "kanagawa-lotus"
 default_layout "compact"
 on_force_close "quit"
 

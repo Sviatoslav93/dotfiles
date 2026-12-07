@@ -1,9 +1,8 @@
 # bat aliases (Ubuntu ships it as `batcat`)
 
-# bat picks a dark/light theme from the terminal background (--theme=auto, the
-# default); match the light one to the GitHub Light terminal theme. bat ships no
-# GitHub dark theme, so dark keeps its default.
-export BAT_THEME_LIGHT=GitHub
+# bat ships no Kanagawa theme; `ansi` uses the terminal's ANSI palette, so it
+# gets Kanagawa Dragon/Lotus from Ghostty and follows GNOME's light/dark mode.
+export BAT_THEME=ansi
 
 if (( $+commands[bat] )); then
     alias cat='bat'

@@ -25,8 +25,7 @@ transient = ""
 rtransient = ""
 
 [directory]
-# Muted slate blue: calmer than ANSI blue (#58a6ff in GitHub Dark).
-style = "fg:#7e93af"
+style = "fg:blue"
 format = '[\[ $path\]]($style) '
 truncation_length = 3
 truncation_symbol = "…/"
@@ -116,7 +115,7 @@ vimcmd_replace_symbol = '[\$](bold fg:mauve)'
 vimcmd_visual_symbol = '[\$](bold fg:mauve)'
 
 # ANSI colour names, so the prompt uses whatever palette the terminal has
-# loaded (Ghostty: GitHub Dark or Light Default, following GNOME's light/dark mode).
+# loaded (Ghostty: Kanagawa Dragon or Lotus, following GNOME's light/dark mode).
 [palettes.ansi]
 mauve = "purple"
 red = "red"
