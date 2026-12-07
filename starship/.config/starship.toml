@@ -25,9 +25,8 @@ transient = ""
 rtransient = ""
 
 [directory]
-# GitHub accent.emphasis: deeper than ANSI blue (#58a6ff in GitHub Dark), and
-# readable on both the dark and the light background.
-style = "fg:#1f6feb"
+# Muted slate blue: calmer than ANSI blue (#58a6ff in GitHub Dark).
+style = "fg:#7e93af"
 format = '[\[ $path\]]($style) '
 truncation_length = 3
 truncation_symbol = "…/"

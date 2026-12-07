@@ -1,13 +1,15 @@
 // GitHub Dark/Light Default, switched with the terminal's light/dark mode
 // (Ghostty follows GNOME). Never set `theme`: it pins one and disables that.
 // Zellij bundles no GitHub themes, so they're defined here (Primer colours;
-// bg = highlight surface, black/white = bar background/text).
+// bg = highlight surface, black/white = bar background/text). `green` is
+// Zellij's UI accent (focused frame, active tab), so it's the slate blue used
+// by the prompt directory and Ghostty's cursor instead of GitHub green.
 themes {
     github-dark-default {
         fg "#e6edf3"
         bg "#30363d"
         red "#ff7b72"
-        green "#3fb950"
+        green "#7e93af"
         yellow "#d29922"
         blue "#58a6ff"
         magenta "#bc8cff"
@@ -20,7 +22,7 @@ themes {
         fg "#1f2328"
         bg "#d0d7de"
         red "#cf222e"
-        green "#1a7f37"
+        green "#7e93af"
         yellow "#9a6700"
         blue "#0969da"
         magenta "#8250df"
@@ -34,6 +36,15 @@ theme_dark "github-dark-default"
 theme_light "github-light-default"
 default_layout "compact"
 on_force_close "quit"
+
+// A full rounded frame around every pane (instead of the default title line
+// plus a shared divider), so neighbouring panes get visual space between them.
+pane_frame_style "full"
+ui {
+    pane_frames {
+        rounded_corners true
+    }
+}
 
 default_mode "locked"
 keybinds clear-defaults=true {
