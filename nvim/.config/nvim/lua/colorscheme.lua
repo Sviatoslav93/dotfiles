@@ -1,7 +1,9 @@
--- GitHub Dark/Light that follows the terminal (and so GNOME's light/dark mode).
+-- GitHub Dark/Light Default that follows the terminal (and so GNOME's
+-- light/dark mode).
 --
--- github-nvim-theme has no single colorscheme that tracks 'background', so
--- instead of relying on Nvim's built-in 'background' detection we read the
+-- github-nvim-theme has no single colorscheme that tracks 'background', and
+-- Nvim's built-in 'background' detection removes itself if anything sets
+-- 'background' during startup (colorschemes do), so instead we read the
 -- terminal's OSC 11 background-colour replies ourselves and pick the variant.
 -- Nvim 0.11 doesn't subscribe to DEC 2031 theme-change notifications, so the
 -- query is re-sent on FocusGained: toggle the GNOME theme, come back, it flips.

@@ -12,8 +12,8 @@ end
 vim.opt.rtp:prepend(lazypath)
 
 require("lazy").setup({
-  -- GitHub Dark/Light theme (load before other UI plugins). The dark/light
-  -- variant is chosen to follow the terminal in lua/colorscheme.lua.
+  -- GitHub Dark/Light Default theme (load before other UI plugins). The
+  -- dark/light variant is chosen to follow the terminal in lua/colorscheme.lua.
   {
     "projekt0n/github-nvim-theme",
     name = "github-theme",

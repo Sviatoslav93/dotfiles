@@ -1,3 +1,37 @@
+// GitHub Dark/Light Default, switched with the terminal's light/dark mode
+// (Ghostty follows GNOME). Never set `theme`: it pins one and disables that.
+// Zellij bundles no GitHub themes, so they're defined here (Primer colours;
+// bg = highlight surface, black/white = bar background/text).
+themes {
+    github-dark-default {
+        fg "#e6edf3"
+        bg "#30363d"
+        red "#ff7b72"
+        green "#3fb950"
+        yellow "#d29922"
+        blue "#58a6ff"
+        magenta "#bc8cff"
+        orange "#f0883e"
+        cyan "#39c5cf"
+        black "#161b22"
+        white "#e6edf3"
+    }
+    github-light-default {
+        fg "#1f2328"
+        bg "#d0d7de"
+        red "#cf222e"
+        green "#1a7f37"
+        yellow "#9a6700"
+        blue "#0969da"
+        magenta "#8250df"
+        orange "#bc4c00"
+        cyan "#1b7c83"
+        black "#f6f8fa"
+        white "#1f2328"
+    }
+}
+theme_dark "github-dark-default"
+theme_light "github-light-default"
 default_layout "compact"
 on_force_close "quit"
 
