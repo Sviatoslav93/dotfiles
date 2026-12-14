@@ -459,6 +459,17 @@ install_uv() {
   curl -LsSf https://astral.sh/uv/install.sh | env UV_NO_MODIFY_PATH=1 sh
 }
 
+# herdr (https://herdr.dev), terminal workspace manager for coding agents, via
+# its official user-level installers (checksum-verified, no sudo, no rc edits):
+# the CLI → ~/.local/bin/herdr (then `herdr update`), and the desktop app →
+# ~/.local/share/herdr-app + `herdr-app` + a launcher entry, which also installs
+# herdr-core (`hc`) when missing; the app keeps the core current after that.
+# Checked by path, since ~/.local/bin may not be on this script's PATH yet.
+install_herdr() {
+  [ -x "$HOME/.local/bin/herdr" ] || curl -fsSL https://herdr.dev/install.sh | sh
+  [ -e "$HOME/.local/bin/herdr-app" ] || curl -fsSL https://releases.herdr.dev/app/install.sh | sh
+}
+
 stow_packages() {
   # --no-folding: stow individual files instead of a whole directory when the
   # target doesn't exist yet. Without it, e.g. `stow claude` on a machine with
@@ -486,6 +497,7 @@ main() {
   install_nodejs
   install_claude_code
   install_uv
+  install_herdr
 
   stow_packages
 
