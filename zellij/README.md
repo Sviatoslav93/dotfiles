@@ -4,7 +4,7 @@ Terminal multiplexer config. Stowed by `./install.sh` (`stow --no-folding zellij
 
 ## Highlights
 
-- Theme: Kanagawa Dragon/Lotus, defined in a `themes {}` block (Zellij's bundled `kanagawa` isn't Dragon/Lotus) and selected with `theme_dark "kanagawa-dragon"` / `theme_light "kanagawa-lotus"` — Zellij switches with the terminal's light/dark mode (setting `theme` instead would pin one and disable that)
+- Theme: GitHub Dark/Light Default with a blue UI accent, defined in a `themes {}` block (Zellij bundles no GitHub themes) and selected with `theme_dark "github-dark-default"` / `theme_light "github-light-default"` — Zellij switches with the terminal's light/dark mode (setting `theme` instead would pin one and disable that)
 - Default layout: `compact` (thin single-line tab bar, no status bar)
 - `on_force_close "quit"` — closing the terminal window quits Zellij instead of leaving it detached
 - `keybinds clear-defaults=true` — this config replaces Zellij's built-in keymap entirely; nothing below is a factory default

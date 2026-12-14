@@ -1,6 +1,5 @@
 stow
 zsh
-alacritty
 ghostty
 dconf-cli
 jq

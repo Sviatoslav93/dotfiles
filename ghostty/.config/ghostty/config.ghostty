@@ -1,16 +1,15 @@
-# Ghostty config — mirrors alacritty/ (font, padding; alacritty is dark-only).
+# Ghostty config.
 # Reload in a running window: ctrl+shift+, ; list options: `ghostty +show-config --default --docs`
 
 # Font
 font-family = "JetBrainsMono Nerd Font Mono"
 font-size = 12
 
-# Colours: Kanagawa Dragon (dark) / Kanagawa Lotus (light), picked from GNOME's
-# light/dark setting and switched live. Programs inside follow via OSC 11 /
-# DEC 2031 or the ANSI palette. themes/kanagawa-{dragon,lotus} are copies of
-# the built-ins with the cursor in each theme's blue; per-variant colour tweaks
-# belong there, since overrides in this file apply to both variants.
-theme = light:kanagawa-lotus,dark:kanagawa-dragon
+# Colours: built-in GitHub Dark Default / GitHub Light Default, picked from
+# GNOME's light/dark setting and switched live. Programs inside follow via
+# OSC 11 / DEC 2031 or the ANSI palette. The built-ins already put the cursor in
+# each theme's blue. No colour overrides here: they would apply to both variants.
+theme = light:GitHub Light Default,dark:GitHub Dark Default
 
 # Cursor
 cursor-style = bar
@@ -47,7 +46,7 @@ clipboard-paste-protection = true
 shell-integration-features = ssh-terminfo,ssh-env
 
 # Keybindings (shift+enter already reaches Claude Code / nvim natively via the
-# kitty keyboard protocol, so it's not remapped to "\n" like in alacritty)
+# kitty keyboard protocol, so it doesn't need remapping to "\n")
 keybind = f11=toggle_fullscreen
 # Hide/show the window decorations (title bar) on the fly
 keybind = ctrl+shift+b=toggle_window_decorations

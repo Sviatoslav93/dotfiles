@@ -150,15 +150,6 @@ setup_ulauncher_hotkey() {
   fi
 }
 
-install_wezterm_ubuntu() {
-  command -v wezterm >/dev/null 2>&1 && return
-
-  curl -fsSL https://apt.fury.io/wez/gpg.key | sudo gpg --yes --dearmor -o /usr/share/keyrings/wezterm-fury.gpg
-  echo 'deb [signed-by=/usr/share/keyrings/wezterm-fury.gpg] https://apt.fury.io/wez/ * *' | sudo tee /etc/apt/sources.list.d/wezterm.list
-  sudo apt update
-  sudo apt install -y wezterm
-}
-
 # Ulauncher app launcher (not in the Ubuntu archive): latest stable .deb from
 # GitHub releases, not the upstream PPA, because Launchpad isn't reachable from
 # every network (and a dead PPA breaks every later `apt update`). `apt-get
@@ -240,7 +231,6 @@ install_packages_ubuntu() {
   install_lazygit_ubuntu
   install_zellij_ubuntu
   install_yazi_ubuntu
-  install_wezterm_ubuntu
   install_ulauncher_ubuntu
   install_docker_ubuntu
   install_dotnet_ubuntu
@@ -304,7 +294,6 @@ stow_packages() {
   # runtime file Claude Code writes under ~/.claude (credentials, sessions,
   # history, cache...) would land inside this git repo.
   stow --no-folding zsh
-  stow --no-folding alacritty
   stow --no-folding ghostty
   stow --no-folding starship
   stow --no-folding nvim

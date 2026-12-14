@@ -115,7 +115,7 @@ vimcmd_replace_symbol = '[\$](bold fg:mauve)'
 vimcmd_visual_symbol = '[\$](bold fg:mauve)'
 
 # ANSI colour names, so the prompt uses whatever palette the terminal has
-# loaded (Ghostty: Kanagawa Dragon or Lotus, following GNOME's light/dark mode).
+# loaded (Ghostty: GitHub Dark or Light Default, following GNOME's light/dark mode).
 [palettes.ansi]
 mauve = "purple"
 red = "red"

@@ -73,13 +73,18 @@
   },
   "modelSettings": {
     "claude-opus-5-5": {
-      "effortLevel": "xhigh"
+      "effortLevel": "high"
     }
   },
   "tui": "fullscreen",
   "theme": "auto",
   "agentPushNotifEnabled": true,
   "autoMode": {
+    "soft_deny": [
+      "$defaults",
+      "Bash(gnome/apply.sh:*) in /home/sviat/dotfiles — overwrites live dconf settings from settings.ini, destructive to current GNOME config",
+      "Bash(rm -rf) under /home/sviat/dotfiles affecting stow package directories (herdr/wezterm removal precedent shows directory deletion is a recurring risky pattern here)"
+    ],
     "environment": [
       "### Org-wide",
       "**Organization**: None configured",
@@ -106,11 +111,6 @@
       "**Trusted repo**: /home/sviat/dotfiles (origin: github-personal:Sviatoslav93/dotfiles.git) — public repo, so only this repo's own work belongs here; secrets and sensitive data are never cleared into it regardless of visibility",
       "**Org-specific CLIs**: None configured",
       "Routine under /home/sviat/dotfiles/ prefix: stow/unstow operations, install.sh package steps, and editing tracked config files are expected routine actions in this repo"
-    ],
-    "soft_deny": [
-      "$defaults",
-      "Bash(gnome/apply.sh:*) in /home/sviat/dotfiles — overwrites live dconf settings from settings.ini, destructive to current GNOME config",
-      "Bash(rm -rf) under /home/sviat/dotfiles affecting stow package directories (herdr/wezterm removal precedent shows directory deletion is a recurring risky pattern here)"
     ]
   }
 }

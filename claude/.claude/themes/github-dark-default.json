@@ -1,0 +1,24 @@
+{
+  "name": "GitHub Dark Default",
+  "base": "dark",
+  "overrides": {
+    "text": "#e6edf3",
+    "inverseText": "#0d1117",
+    "inactive": "#7d8590",
+    "subtle": "#484f58",
+    "claude": "#f0883e",
+    "suggestion": "#58a6ff",
+    "permission": "#58a6ff",
+    "promptBorder": "#484f58",
+    "planMode": "#39c5cf",
+    "autoAccept": "#bc8cff",
+    "bashBorder": "#bc8cff",
+    "success": "#3fb950",
+    "error": "#ff7b72",
+    "warning": "#d29922",
+    "diffAdded": "#153522",
+    "diffRemoved": "#482123",
+    "selectionBg": "#30363d",
+    "userMessageBackground": "#161b22"
+  }
+}

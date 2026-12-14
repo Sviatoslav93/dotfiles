@@ -1,7 +1,7 @@
 # bat aliases (Ubuntu ships it as `batcat`)
 
-# bat ships no Kanagawa theme; `ansi` uses the terminal's ANSI palette, so it
-# gets Kanagawa Dragon/Lotus from Ghostty and follows GNOME's light/dark mode.
+# `ansi` uses the terminal's ANSI palette, so bat gets GitHub Dark/Light Default
+# from Ghostty and follows GNOME's light/dark mode (a named bat theme would pin one).
 export BAT_THEME=ansi
 
 if (( $+commands[bat] )); then

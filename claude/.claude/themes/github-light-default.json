@@ -1,0 +1,24 @@
+{
+  "name": "GitHub Light Default",
+  "base": "light",
+  "overrides": {
+    "text": "#1f2328",
+    "inverseText": "#ffffff",
+    "inactive": "#656d76",
+    "subtle": "#8c959f",
+    "claude": "#bc4c00",
+    "suggestion": "#0969da",
+    "permission": "#0969da",
+    "promptBorder": "#d0d7de",
+    "planMode": "#1b7c83",
+    "autoAccept": "#8250df",
+    "bashBorder": "#8250df",
+    "success": "#1a7f37",
+    "error": "#cf222e",
+    "warning": "#9a6700",
+    "diffAdded": "#dafbe1",
+    "diffRemoved": "#ffebe9",
+    "selectionBg": "#d0d7de",
+    "userMessageBackground": "#f6f8fa"
+  }
+}

@@ -1,4 +1,4 @@
--- Kanagawa Dragon/Lotus that follows the terminal (and so GNOME's light/dark
+-- GitHub Dark/Light Default that follows the terminal (and so GNOME's light/dark
 -- mode).
 --
 -- Nvim's built-in 'background' detection removes itself if anything sets
@@ -7,11 +7,10 @@
 -- Nvim 0.11 doesn't subscribe to DEC 2031 theme-change notifications, so the
 -- query is re-sent on FocusGained: toggle the GNOME theme, come back, it flips.
 
-local themes = { dark = "kanagawa-dragon", light = "kanagawa-lotus" }
+local themes = { dark = "github_dark_default", light = "github_light_default" }
 
--- Kanagawa sets g:colors_name to plain "kanagawa" for every variant and leaves
--- 'background' alone, so track the applied variant here and set 'background'
--- ourselves (other plugins read it).
+-- Track the applied variant here (so repeated OSC 11 replies don't reload the
+-- scheme) and set 'background' ourselves before loading it (other plugins read it).
 local current
 
 local function apply(bg)
