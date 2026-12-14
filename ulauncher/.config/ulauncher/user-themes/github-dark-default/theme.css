@@ -1,0 +1,99 @@
+/*
+ * GitHub Dark Default (Primer) for Ulauncher 5.
+ * Self-contained on purpose: github-default/theme.css is a symlink to this
+ * file, so a relative @import here would resolve against that directory.
+ * Keep the rules in sync with github-light-default/theme.css; only the
+ * @define-color block differs.
+ */
+
+@define-color window_bg #161b22;          /* canvas.overlay */
+@define-color window_border #30363d;      /* border.default */
+@define-color window_shadow rgba(1, 4, 9, 0.85);
+@define-color fg_default #e6edf3;
+@define-color fg_muted #8b949e;
+@define-color accent #58a6ff;
+@define-color selection_bg #1f6feb;       /* text selected in the input */
+@define-color selection_fg #ffffff;
+@define-color item_selected_bg #1c2d41;   /* accent.subtle over canvas.overlay */
+@define-color prefs_hover #30363d;
+
+* {
+    background-color: initial;
+    background-image: none;
+    box-shadow: none;
+    text-shadow: none;
+    border-style: none;
+    outline-style: none;
+}
+
+.app {
+    background-color: @window_bg;
+    border: 1px solid @window_border;
+    border-radius: 12px;
+    box-shadow: 0 8px 24px @window_shadow;
+}
+
+.input {
+    color: @fg_default;
+    caret-color: @accent;
+    font-size: 170%;
+    padding: 5px 0 5px 7px;
+}
+
+.input *:selected,
+.input *:focus,
+*:selected:focus {
+    background-color: @selection_bg;
+    color: @selection_fg;
+}
+
+.item-box {
+    border-left: 2px solid transparent;
+    border-radius: 6px;
+}
+.selected.item-box {
+    background-color: @item_selected_bg;
+    border-left: 2px solid @accent;
+}
+
+.item-name {
+    color: @fg_default;
+    font-size: 120%;
+}
+.item-text,
+.item-descr {
+    color: @fg_muted;
+}
+.item-descr {
+    font-size: 80%;
+}
+.selected.item-box .item-name {
+    color: @fg_default;
+}
+.selected.item-box .item-text,
+.selected.item-box .item-descr {
+    color: @fg_default;
+}
+
+.item-shortcut {
+    color: @fg_muted;
+}
+.selected.item-box .item-shortcut {
+    color: @accent;
+}
+
+.small-result-item .item-name {
+    font-size: 100%;
+}
+
+.prefs-btn {
+    border-radius: 12px;
+    opacity: 0.8;
+}
+.prefs-btn:hover {
+    background-color: @prefs_hover;
+}
+
+.no-window-shadow {
+    margin: -20px;
+}

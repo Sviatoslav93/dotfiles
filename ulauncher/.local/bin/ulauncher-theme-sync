@@ -1,0 +1,42 @@
+#!/usr/bin/env bash
+# Points Ulauncher's "github-default" theme at GitHub Dark or Light Default to
+# match GNOME's color-scheme, then makes Ulauncher reload it.
+#
+# Ulauncher 5 can't follow light/dark itself, and its theme-name setting is
+# only read at startup, but it re-reads the current theme's files on SIGHUP.
+# So github-default is generated here (outside the repo): a manifest copied
+# from the variant with the name swapped (the highlight colour lives in the
+# manifest) and theme.css as a symlink to the variant's stylesheet.
+#
+#   ulauncher-theme-sync           apply once
+#   ulauncher-theme-sync --watch   apply, then again on every GNOME switch
+#                                  (run by ulauncher-theme-sync.service)
+set -euo pipefail
+
+themes="${XDG_CONFIG_HOME:-$HOME/.config}/ulauncher/user-themes"
+target="$themes/github-default"
+
+apply() {
+  local variant=light
+  [ "$(gsettings get org.gnome.desktop.interface color-scheme)" = "'prefer-dark'" ] && variant=dark
+  local src="github-$variant-default"
+
+  mkdir -p "$target"
+  jq '.name = "github-default" | .display_name = "GitHub Default (follows GNOME)"' \
+    "$themes/$src/manifest.json" >"$target/manifest.json.tmp"
+  mv -f "$target/manifest.json.tmp" "$target/manifest.json"
+  ln -sfn "../$src/theme.css" "$target/theme.css"
+
+  # SIGHUP only the main process: extensions run in the same unit and would
+  # die on it.
+  if systemctl --user --quiet is-active ulauncher.service; then
+    systemctl --user kill --kill-whom=main --signal=HUP ulauncher.service
+  fi
+}
+
+apply
+if [ "${1:-}" = "--watch" ]; then
+  gsettings monitor org.gnome.desktop.interface color-scheme | while read -r _; do
+    apply
+  done
+fi

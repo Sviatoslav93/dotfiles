@@ -174,6 +174,35 @@ install_ulauncher_ubuntu() {
   systemctl --user enable --now ulauncher.service
 }
 
+# GitHub Dark/Light Default for Ulauncher, following GNOME's light/dark mode
+# (the `ulauncher` stow package; see ~/.local/bin/ulauncher-theme-sync). Runs
+# after stow_packages, since the service and script come from the package.
+# Selects the generated github-default theme only while the stock default
+# ("light") is still set, so a theme picked in Ulauncher's preferences stays.
+setup_ulauncher_theme() {
+  command -v ulauncher >/dev/null 2>&1 || return 0
+  if [ -z "$DBUS_SESSION_BUS_ADDRESS" ]; then
+    echo "setup_ulauncher_theme: no session D-Bus, skipping (run from a GNOME session)" >&2
+    return 0
+  fi
+
+  systemctl --user daemon-reload
+  systemctl --user enable --now ulauncher-theme-sync.service
+
+  local settings="$HOME/.config/ulauncher/settings.json" current=light
+  [ -f "$settings" ] && current="$(jq -r '."theme-name" // "light"' "$settings")"
+  [ "$current" = light ] || return 0
+  if [ -f "$settings" ]; then
+    jq '."theme-name" = "github-default"' "$settings" >"$settings.tmp"
+    mv -f "$settings.tmp" "$settings"
+  else
+    mkdir -p "$(dirname "$settings")"
+    echo '{"theme-name": "github-default"}' >"$settings"
+  fi
+  # theme-name is only read at startup
+  systemctl --user try-restart ulauncher.service
+}
+
 # Docker Engine + Compose/Buildx plugins from Docker's official apt repo
 # (https://docs.docker.com/engine/install/ubuntu/). Guarded on docker-ce, not
 # `command -v docker`, so an Ubuntu-archive docker.io gets replaced. Adds $USER
@@ -300,6 +329,7 @@ stow_packages() {
   stow --no-folding claude
   stow --no-folding lazygit
   stow --no-folding zellij
+  stow --no-folding ulauncher
 }
 
 main() {
@@ -315,6 +345,8 @@ main() {
   install_uv
 
   stow_packages
+
+  if [ "$OS" = "ubuntu" ]; then setup_ulauncher_theme; fi
 }
 
 main "$@"

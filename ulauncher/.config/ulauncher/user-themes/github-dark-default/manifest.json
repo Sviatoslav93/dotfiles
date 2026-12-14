@@ -1,0 +1,12 @@
+{
+    "manifest_version": "1",
+    "name": "github-dark-default",
+    "display_name": "GitHub Dark Default",
+    "extend_theme": null,
+    "css_file": "theme.css",
+    "css_file_gtk_3.20+": "theme.css",
+    "matched_text_hl_colors": {
+        "when_selected": "#58a6ff",
+        "when_not_selected": "#58a6ff"
+    }
+}

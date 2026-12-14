@@ -1,0 +1,13 @@
+[Unit]
+Description=Switch Ulauncher's GitHub theme with GNOME's light/dark mode
+PartOf=graphical-session.target
+Before=ulauncher.service
+
+[Service]
+Type=simple
+ExecStart=%h/.local/bin/ulauncher-theme-sync --watch
+Restart=on-failure
+RestartSec=2
+
+[Install]
+WantedBy=graphical-session.target
