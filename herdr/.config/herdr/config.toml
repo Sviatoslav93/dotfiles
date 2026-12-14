@@ -1,0 +1,53 @@
+onboarding = false
+
+# GitHub Dark Default / Light Default with a blue accent, following the
+# host terminal's light/dark mode (Ghostty follows GNOME). Start from the
+# `terminal` theme (host ANSI palette) and set the colour tokens per mode from
+# GitHub's Primer palette, so the accent matches Ghostty's cursor and the prompt.
+# Picking a theme in herdr's Settings overwrites [theme] and turns auto_switch
+# off, which disables the per-mode tokens below.
+[theme]
+name = "terminal"
+auto_switch = true
+dark_name = "terminal"
+light_name = "terminal"
+
+[theme.custom.dark]
+panel_bg = "#0d1117"
+active_row_bg = "#161b22"
+selection_bg = "#30363d"
+surface_dim = "#010409"
+surface0 = "#161b22"
+surface1 = "#21262d"
+overlay0 = "#484f58"
+overlay1 = "#6e7681"
+text = "#e6edf3"
+subtext0 = "#8b949e"
+accent = "#58a6ff"
+blue = "#58a6ff"
+mauve = "#bc8cff"
+green = "#3fb950"
+yellow = "#d29922"
+red = "#ff7b72"
+teal = "#39c5cf"
+peach = "#f0883e"
+
+[theme.custom.light]
+panel_bg = "#ffffff"
+active_row_bg = "#f6f8fa"
+selection_bg = "#d0d7de"
+surface_dim = "#eaeef2"
+surface0 = "#f6f8fa"
+surface1 = "#eaeef2"
+overlay0 = "#8c959f"
+overlay1 = "#6e7781"
+text = "#1f2328"
+subtext0 = "#656d76"
+accent = "#0969da"
+blue = "#0969da"
+mauve = "#8250df"
+green = "#1a7f37"
+yellow = "#9a6700"
+red = "#cf222e"
+teal = "#1b7c83"
+peach = "#bc4c00"

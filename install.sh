@@ -484,6 +484,7 @@ stow_packages() {
   stow --no-folding lazygit
   stow --no-folding zellij
   stow --no-folding ulauncher
+  stow --no-folding herdr
 }
 
 main() {
