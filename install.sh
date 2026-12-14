@@ -21,6 +21,20 @@ detect_os() {
   esac
 }
 
+# dpkg -s alone also succeeds for removed packages with leftover config files
+is_installed() { dpkg-query -W -f='${Status}' "$1" 2>/dev/null | grep -q '^install ok installed$'; }
+
+# Install a .deb from a URL; `apt-get install ./file.deb` pulls its
+# dependencies from the archive.
+install_deb_url() {
+  local tmp_dir
+  tmp_dir="$(mktemp -d)"
+  chmod 755 "$tmp_dir" # readable by apt's _apt user (avoids "unsandboxed" notice)
+  curl -fLo "$tmp_dir/package.deb" "$1"
+  sudo apt-get install -y "$tmp_dir/package.deb"
+  rm -rf "$tmp_dir"
+}
+
 install_bat_symlink_ubuntu() {
   if ! command -v bat >/dev/null 2>&1; then
     mkdir -p "$HOME/.local/bin"
@@ -208,8 +222,6 @@ setup_ulauncher_theme() {
 # `command -v docker`, so an Ubuntu-archive docker.io gets replaced. Adds $USER
 # to the docker group (root-equivalent); log out/in for it to take effect.
 install_docker_ubuntu() {
-  # dpkg -s alone also succeeds for removed packages with leftover config files
-  is_installed() { dpkg-query -W -f='${Status}' "$1" 2>/dev/null | grep -q '^install ok installed$'; }
   is_installed docker-ce && return
 
   # Remove conflicting packages, but only those actually installed
@@ -250,6 +262,126 @@ install_dotnet_ubuntu() {
   rm -f "$script"
 }
 
+# .NET global tools (→ ~/.dotnet/tools). `tool update -g` installs a missing
+# tool and updates an existing one, so it is safe to re-run. easydotnet backs
+# nvim's easy-dotnet.nvim and installs/updates its own roslyn-language-server
+# (a prerelease from a non-nuget.org feed), so that one goes through it.
+install_dotnet_tools() {
+  local -x DOTNET_ROOT="$HOME/.dotnet" # tool apphosts need it; not on PATH here
+  local tool
+  [ -x "$DOTNET_ROOT/dotnet" ] || return 0
+  for tool in easydotnet csharp-ls; do
+    "$DOTNET_ROOT/dotnet" tool update -g "$tool"
+  done
+  "$DOTNET_ROOT/dotnet" tool list -g | grep -q '^roslyn-language-server ' \
+    || "$HOME/.dotnet/tools/dotnet-easydotnet" roslyn install
+}
+
+# ASP.NET Core HTTPS dev certificate: `dev-certs https --trust` creates it and
+# trusts it for browsers (NSS, via certutil from libnss3-tools) and in
+# ~/.aspnet/dev-certs/trust, which only OpenSSL reads, and only via an
+# SSL_CERT_DIR colon list that makes Node warn. So it is also copied into the
+# system CA store (a localhost-only leaf, CA:FALSE). Re-run after
+# `dotnet dev-certs https --clean` or yearly renewal; skips if unchanged.
+setup_dotnet_dev_cert() {
+  local dotnet="$HOME/.dotnet/dotnet" dest=/usr/local/share/ca-certificates/aspnetcore-localhost.crt
+  [ -x "$dotnet" ] || return 0
+
+  if ! "$dotnet" dev-certs https --check --trust >/dev/null 2>&1; then
+    "$dotnet" dev-certs https --trust \
+      || echo "setup_dotnet_dev_cert: dev-certs reported partial trust, continuing" >&2
+  fi
+
+  local cert
+  # shellcheck disable=SC2012 # names are hex digests
+  cert="$(ls -t "$HOME"/.aspnet/dev-certs/trust/aspnetcore-localhost-*.pem 2>/dev/null | head -n1 || true)"
+  [ -n "$cert" ] || return 0
+  cmp -s "$cert" "$dest" && return 0
+  sudo install -m 644 "$cert" "$dest"
+  sudo update-ca-certificates
+}
+
+# VS Code, Azure CLI and Claude Desktop from their vendors' apt repos, set up
+# as each vendor documents (key in a keyring scoped to its repo via
+# Signed-By). Repos are added only for apps not installed yet, then one
+# `apt-get update` covers them all.
+install_vendor_repo_apps_ubuntu() {
+  local pkgs=() codename arch
+  # shellcheck disable=SC1091
+  codename="$(. /etc/os-release && echo "${UBUNTU_CODENAME:-$VERSION_CODENAME}")"
+  arch="$(dpkg --print-architecture)"
+
+  # https://code.visualstudio.com/docs/setup/linux
+  if ! is_installed code; then
+    curl -fsSL https://packages.microsoft.com/keys/microsoft.asc \
+      | sudo gpg --dearmor --yes -o /usr/share/keyrings/microsoft.gpg
+    printf '%s\n' 'Types: deb' 'URIs: https://packages.microsoft.com/repos/code' 'Suites: stable' \
+      'Components: main' 'Architectures: amd64,arm64,armhf' 'Signed-By: /usr/share/keyrings/microsoft.gpg' \
+      | sudo tee /etc/apt/sources.list.d/vscode.sources >/dev/null
+    # code's postinst would otherwise stop to ask whether to add this repo
+    echo 'code code/add-microsoft-repo boolean true' | sudo debconf-set-selections
+    pkgs+=(code)
+  fi
+
+  # https://learn.microsoft.com/cli/azure/install-azure-cli-linux (apt, manual steps)
+  if ! is_installed azure-cli; then
+    sudo install -m 0755 -d /etc/apt/keyrings
+    curl -fsSL https://packages.microsoft.com/keys/microsoft.asc \
+      | sudo gpg --dearmor --yes -o /etc/apt/keyrings/microsoft.gpg
+    printf '%s\n' 'Types: deb' 'URIs: https://packages.microsoft.com/repos/azure-cli/' "Suites: $codename" \
+      'Components: main' "Architectures: $arch" 'Signed-by: /etc/apt/keyrings/microsoft.gpg' \
+      | sudo tee /etc/apt/sources.list.d/azure-cli.sources >/dev/null
+    pkgs+=(azure-cli)
+  fi
+
+  # https://code.claude.com/docs/en/desktop-linux. The package's postinst leaves
+  # a sources file it didn't write (no "Managed by" marker) alone.
+  if ! is_installed claude-desktop; then
+    sudo curl -fsSL https://downloads.claude.ai/claude-desktop/key.asc \
+      -o /usr/share/keyrings/claude-desktop-archive-keyring.asc
+    sudo chmod 644 /usr/share/keyrings/claude-desktop-archive-keyring.asc
+    echo 'deb [arch=amd64,arm64 signed-by=/usr/share/keyrings/claude-desktop-archive-keyring.asc] https://downloads.claude.ai/claude-desktop/apt/stable stable main' \
+      | sudo tee /etc/apt/sources.list.d/claude-desktop.list >/dev/null
+    pkgs+=(claude-desktop)
+  fi
+
+  [ "${#pkgs[@]}" -gt 0 ] || return 0
+  sudo apt-get update
+  sudo apt-get install -y "${pkgs[@]}"
+}
+
+# Google Chrome: the .deb's postinst registers Google's apt repo itself, so
+# later updates come with `apt upgrade`. amd64 only.
+install_chrome_ubuntu() {
+  is_installed google-chrome-stable && return
+  [ "$(dpkg --print-architecture)" = amd64 ] || return 0
+  install_deb_url https://dl.google.com/linux/direct/google-chrome-stable_current_amd64.deb
+}
+
+# Obsidian: latest .deb from GitHub releases (no apt repo; the app updates
+# itself between installer releases). amd64 only.
+install_obsidian_ubuntu() {
+  is_installed obsidian && return
+  [ "$(dpkg --print-architecture)" = amd64 ] || return 0
+  local deb_url
+  deb_url="$(curl -fsSL https://api.github.com/repos/obsidianmd/obsidian-releases/releases/latest \
+    | grep -Po '"browser_download_url": *"\K[^"]*_amd64\.deb')"
+  if [ -z "$deb_url" ]; then
+    echo "install_obsidian_ubuntu: failed to resolve latest Obsidian .deb" >&2
+    exit 1
+  fi
+  install_deb_url "$deb_url"
+}
+
+# Flameshot (screenshots with annotation) and teams-for-linux (unofficial
+# Microsoft Teams client) as snaps
+install_snaps_ubuntu() {
+  local name
+  for name in flameshot teams-for-linux; do
+    snap list "$name" >/dev/null 2>&1 || sudo snap install "$name"
+  done
+}
+
 install_packages_ubuntu() {
   sudo apt update
   sudo apt install -y $(cat apt-packages.txt)
@@ -263,6 +395,12 @@ install_packages_ubuntu() {
   install_ulauncher_ubuntu
   install_docker_ubuntu
   install_dotnet_ubuntu
+  install_dotnet_tools
+  setup_dotnet_dev_cert
+  install_vendor_repo_apps_ubuntu
+  install_chrome_ubuntu
+  install_obsidian_ubuntu
+  install_snaps_ubuntu
   setup_flatpak
   setup_syncthing
   setup_zram
@@ -302,6 +440,11 @@ install_nodejs() {
   # No-op when Node 24 is already installed
   nvm install 24
   corepack enable pnpm
+
+  # Aspire and Azure Functions Core Tools CLIs (npm globals belong to one Node
+  # version, so a new default Node needs them again)
+  command -v aspire >/dev/null 2>&1 || npm install -g @microsoft/aspire-cli
+  command -v func >/dev/null 2>&1 || npm install -g azure-functions-core-tools@4
 }
 
 # Claude Code (native installer → ~/.local/bin/claude; self-updates)

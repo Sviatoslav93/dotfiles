@@ -33,3 +33,6 @@ libnotify-bin
 zram-tools
 gnome-tweaks
 gnome-shell-extension-manager
+gnupg
+libnss3-tools
+openssh-server
