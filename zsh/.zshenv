@@ -10,10 +10,10 @@ typeset -U path
 export DOTNET_ROOT="$HOME/.dotnet"
 path=("$HOME/.local/bin" "$DOTNET_ROOT" $path "$DOTNET_ROOT/tools")
 
-# Trust the ASP.NET Core HTTPS dev certificate (`dotnet dev-certs https --trust`
-# puts it in ~/.aspnet/dev-certs/trust) alongside the system CA store. Set here,
-# not in .zshrc, so .NET processes started from non-interactive shells get it too.
-export SSL_CERT_DIR=$HOME/.aspnet/dev-certs/trust:/usr/lib/ssl/certs
+# No SSL_CERT_DIR here: Node reads it as a single directory, so the colon list
+# `dotnet dev-certs https --trust` suggests (~/.aspnet/dev-certs/trust plus the
+# system store) makes it warn "Cannot open directory ...". The ASP.NET Core dev
+# cert goes into the system CA store instead (see CLAUDE.md, .NET dev cert).
 
 # Default nvm node on PATH without sourcing nvm.sh (~400ms). Without this,
 # node/npx only exist in interactive shells and npx-based MCP servers
