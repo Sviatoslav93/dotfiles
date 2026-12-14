@@ -1,32 +1,41 @@
 local M = {}
 
--- Deferred: blink.cmp lazy-loads on InsertEnter, so calling this eagerly here
--- would force it to load at startup instead. Call M.capabilities() at the
--- point a server is actually configured (see below, and easy-dotnet.nvim).
+-- blink.cmp's completion capabilities, for servers started outside
+-- vim.lsp.enable (easy-dotnet.nvim's Roslyn).
 function M.capabilities()
   return require("blink.cmp").get_lsp_capabilities()
 end
 
--- Native LSP registration (Neovim 0.11+ vim.lsp.config/enable) for the
--- languages this repo itself is written in. Each guard skips silently if the
--- server binary isn't installed yet (install manually, same as EasyDotnet).
-if vim.fn.executable("lua-language-server") == 1 then
-  vim.lsp.config("lua_ls", {
-    capabilities = M.capabilities(),
-    settings = {
-      Lua = {
-        diagnostics = { globals = { "vim" } },
-        workspace = { checkThirdParty = false },
-      },
+-- Server overrides, merged over nvim-lspconfig's defaults. Servers are
+-- installed by mason-lspconfig and enabled automatically (lua/plugins.lua);
+-- completion capabilities come from blink.cmp via vim.lsp.config("*").
+vim.lsp.config("lua_ls", {
+  settings = {
+    Lua = {
+      diagnostics = { globals = { "vim" } },
+      workspace = { checkThirdParty = false },
     },
-  })
-  vim.lsp.enable("lua_ls")
-end
+  },
+})
 
-if vim.fn.executable("bash-language-server") == 1 then
-  vim.lsp.config("bashls", { capabilities = M.capabilities() })
-  vim.lsp.enable("bashls")
-end
+vim.lsp.config("jsonls", {
+  settings = {
+    json = {
+      schemas = require("schemastore").json.schemas(),
+      validate = { enable = true },
+    },
+  },
+})
+
+vim.lsp.config("yamlls", {
+  settings = {
+    yaml = {
+      -- SchemaStore.nvim supplies the catalogue instead of yamlls' own fetch.
+      schemaStore = { enable = false, url = "" },
+      schemas = require("schemastore").yaml.schemas(),
+    },
+  },
+})
 
 vim.diagnostic.config({
   virtual_text = { spacing = 4 },
@@ -46,9 +55,6 @@ vim.api.nvim_create_autocmd("LspAttach", {
     vim.keymap.set("n", "K", vim.lsp.buf.hover, vim.tbl_extend("force", opts, { desc = "Hover docs" }))
     vim.keymap.set("n", "<leader>rn", vim.lsp.buf.rename, vim.tbl_extend("force", opts, { desc = "Rename symbol" }))
     vim.keymap.set({ "n", "v" }, "<leader>ca", vim.lsp.buf.code_action, vim.tbl_extend("force", opts, { desc = "Code action" }))
-    vim.keymap.set("n", "<leader>cf", function()
-      vim.lsp.buf.format({ async = true })
-    end, vim.tbl_extend("force", opts, { desc = "Format buffer" }))
     vim.keymap.set("n", "<leader>cd", vim.diagnostic.open_float, vim.tbl_extend("force", opts, { desc = "Line diagnostics" }))
     vim.keymap.set("n", "[d", function()
       vim.diagnostic.jump({ count = -1, float = true })

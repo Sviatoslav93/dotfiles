@@ -35,7 +35,10 @@ require("lazy").setup({
     build = ":TSUpdate",
     config = function()
       require("nvim-treesitter.configs").setup({
-        ensure_installed = { "lua", "vim", "vimdoc", "bash", "markdown", "markdown_inline", "query", "c_sharp", "xml" },
+        ensure_installed = {
+          "lua", "vim", "vimdoc", "bash", "markdown", "markdown_inline", "query", "c_sharp", "xml",
+          "javascript", "typescript", "tsx", "json", "yaml", "dockerfile", "html", "css",
+        },
         auto_install = true,
         highlight = { enable = true },
       })
@@ -89,10 +92,18 @@ require("lazy").setup({
       sign = { enabled = true, text = "💡" },
     },
   },
-  -- Seamless navigation between tmux panes and Neovim splits.
+  -- Move between Neovim splits and on into Zellij panes at the edge (keymaps
+  -- in lua/keymaps.lua; the Zellij half is vim-zellij-navigator in config.kdl).
   {
-    "christoomey/vim-tmux-navigator",
-    lazy = false,
+    "smart-splits-nvim/smart-splits.nvim",
+    lazy = true,
+    init = function()
+      -- Set before load: detection goes by $TERM_PROGRAM, which is Ghostty's.
+      vim.g.smart_splits_multiplexer_integration = vim.env.ZELLIJ and "zellij" or false
+    end,
+    -- Moving past the outer edge does nothing ('wrap' isn't supported with
+    -- Zellij); at a Neovim edge the Zellij pane in that direction gets focus.
+    opts = { move = { at_edge = "stop" } },
   },
   -- Visual undo history tree toggle.
   {
@@ -184,11 +195,12 @@ require("lazy").setup({
       })
     end,
   },
-  -- Completion engine; feeds capabilities to LSP servers (see lua/lsp.lua).
+  -- Completion engine. Not lazy: on load it adds its completion capabilities to
+  -- vim.lsp.config("*"), which has to happen before the first server starts.
   {
     "saghen/blink.cmp",
     version = "1.*",
-    event = "InsertEnter",
+    lazy = false,
     opts = {
       -- "super-tab": Tab selects+accepts, like VS Code/Rider intellisense.
       keymap = { preset = "super-tab" },
@@ -196,6 +208,106 @@ require("lazy").setup({
       sources = {
         default = { "lsp", "path", "snippets", "buffer" },
       },
+    },
+  },
+  -- Default server configs (cmd, filetypes, root markers) for vim.lsp.config/
+  -- vim.lsp.enable; per-server overrides live in lua/lsp.lua.
+  { "neovim/nvim-lspconfig", lazy = false },
+  -- Installs language servers and formatters into Neovim's data dir, so they
+  -- don't depend on which nvm node version is active. :Mason to browse.
+  { "mason-org/mason.nvim", lazy = false, opts = {} },
+  {
+    "mason-org/mason-lspconfig.nvim",
+    lazy = false,
+    dependencies = { "mason-org/mason.nvim", "neovim/nvim-lspconfig" },
+    opts = {
+      -- C# is easy-dotnet's Roslyn (below), not a Mason server.
+      ensure_installed = {
+        "lua_ls", "bashls", "ts_ls", "eslint", "jsonls", "yamlls",
+        "dockerls", "docker_compose_language_service", "marksman",
+      },
+      -- vim.lsp.enable() every installed server, except formatters Mason also
+      -- maps to an LSP (stylua has an --lsp mode; conform runs it instead).
+      automatic_enable = { exclude = { "stylua" } },
+    },
+  },
+  {
+    "WhoIsSethDaniel/mason-tool-installer.nvim",
+    lazy = false,
+    dependencies = { "mason-org/mason.nvim" },
+    opts = { ensure_installed = { "prettier", "stylua", "shfmt" } },
+  },
+  -- JSON/YAML schemas (package.json, tsconfig, compose, GitHub workflows...)
+  -- for jsonls/yamlls; required from lua/lsp.lua.
+  { "b0o/SchemaStore.nvim", lazy = true },
+  -- Formatting. On save it only runs a formatter the project opts into
+  -- (a prettier/stylua config or an .editorconfig for shfmt), so work repos
+  -- don't get reformatted wholesale; <leader>cf formats on demand and falls
+  -- back to the language server (Roslyn for C#).
+  {
+    "stevearc/conform.nvim",
+    event = "BufWritePre",
+    cmd = "ConformInfo",
+    keys = {
+      {
+        "<leader>cf",
+        function() require("conform").format({ async = true, lsp_format = "fallback" }) end,
+        mode = { "n", "v" },
+        desc = "Format buffer/selection",
+      },
+    },
+    config = function()
+      local web = { "prettier" }
+      require("conform").setup({
+        formatters_by_ft = {
+          lua = { "stylua" },
+          sh = { "shfmt" },
+          bash = { "shfmt" },
+          javascript = web, javascriptreact = web, typescript = web, typescriptreact = web,
+          json = web, jsonc = web, yaml = web, markdown = web, css = web, scss = web, html = web,
+        },
+        formatters = {
+          prettier = { require_cwd = true },
+          stylua = { require_cwd = true },
+          shfmt = {
+            condition = function(_, ctx)
+              return vim.fs.find(".editorconfig", { path = ctx.dirname, upward = true })[1] ~= nil
+            end,
+          },
+        },
+        format_on_save = function()
+          if vim.g.disable_autoformat then return end
+          return { timeout_ms = 1000, lsp_format = "never" }
+        end,
+      })
+      vim.api.nvim_create_user_command("FormatToggle", function()
+        vim.g.disable_autoformat = not vim.g.disable_autoformat
+        vim.notify("Format on save " .. (vim.g.disable_autoformat and "off" or "on"))
+      end, { desc = "Toggle format on save" })
+    end,
+  },
+  -- Git change markers in the sign column, hunk navigation/staging and blame
+  -- (also feeds barbar's per-buffer git counts).
+  {
+    "lewis6991/gitsigns.nvim",
+    event = { "BufReadPre", "BufNewFile" },
+    opts = {
+      on_attach = function(buf)
+        local gs = require("gitsigns")
+        local function map(mode, lhs, rhs, desc)
+          vim.keymap.set(mode, lhs, rhs, { buffer = buf, desc = desc })
+        end
+        map("n", "]h", function() gs.nav_hunk("next") end, "Next git hunk")
+        map("n", "[h", function() gs.nav_hunk("prev") end, "Previous git hunk")
+        map("n", "<leader>hs", gs.stage_hunk, "Stage hunk")
+        map("n", "<leader>hr", gs.reset_hunk, "Reset hunk")
+        map("v", "<leader>hs", function() gs.stage_hunk({ vim.fn.line("."), vim.fn.line("v") }) end, "Stage lines")
+        map("v", "<leader>hr", function() gs.reset_hunk({ vim.fn.line("."), vim.fn.line("v") }) end, "Reset lines")
+        map("n", "<leader>hp", gs.preview_hunk, "Preview hunk")
+        map("n", "<leader>hb", function() gs.blame_line({ full = true }) end, "Blame line")
+        map("n", "<leader>hB", gs.toggle_current_line_blame, "Toggle inline blame")
+        map("n", "<leader>hd", gs.diffthis, "Diff against index")
+      end,
     },
   },
   -- .NET/C# IDE layer: Roslyn LSP, build/run/watch, test runner, NuGet, DAP registration.

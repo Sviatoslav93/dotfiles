@@ -177,6 +177,10 @@ keybinds clear-defaults=true {
             SwitchToMode "locked"
         }
     }
+    // Alt+hjkl: vim-zellij-navigator moves focus between panes, except when
+    // the pane runs Neovim, where it sends Alt+hjkl on to smart-splits.nvim,
+    // which moves between splits and hands back to Zellij at the edge. Every
+    // MessagePlugin must carry the same config (the first one loaded wins).
     shared_among "normal" "locked" {
         bind "Alt Left" { MoveFocusOrTab "left"; }
         bind "Alt Down" { MoveFocus "down"; }
@@ -188,11 +192,27 @@ keybinds clear-defaults=true {
         bind "Alt [" { PreviousSwapLayout; }
         bind "Alt ]" { NextSwapLayout; }
         bind "Alt f" { ToggleFloatingPanes; }
-        bind "Alt h" { MoveFocusOrTab "left"; }
+        bind "Alt h" {
+            MessagePlugin "https://github.com/hiasr/vim-zellij-navigator/releases/download/0.3.0/vim-zellij-navigator.wasm" {
+                name "move_focus_or_tab"; payload "left"; move_mod "alt";
+            };
+        }
         bind "Alt i" { MoveTab "left"; }
-        bind "Alt j" { MoveFocus "down"; }
-        bind "Alt k" { MoveFocus "up"; }
-        bind "Alt l" { MoveFocusOrTab "right"; }
+        bind "Alt j" {
+            MessagePlugin "https://github.com/hiasr/vim-zellij-navigator/releases/download/0.3.0/vim-zellij-navigator.wasm" {
+                name "move_focus"; payload "down"; move_mod "alt";
+            };
+        }
+        bind "Alt k" {
+            MessagePlugin "https://github.com/hiasr/vim-zellij-navigator/releases/download/0.3.0/vim-zellij-navigator.wasm" {
+                name "move_focus"; payload "up"; move_mod "alt";
+            };
+        }
+        bind "Alt l" {
+            MessagePlugin "https://github.com/hiasr/vim-zellij-navigator/releases/download/0.3.0/vim-zellij-navigator.wasm" {
+                name "move_focus_or_tab"; payload "right"; move_mod "alt";
+            };
+        }
         bind "Alt n" { NewPane; }
         bind "Alt o" { MoveTab "right"; }
     }

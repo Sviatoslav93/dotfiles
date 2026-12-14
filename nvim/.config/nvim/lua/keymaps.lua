@@ -30,11 +30,15 @@ map("n", "gL", "L", opts)
 map('n', '<leader>sv', '<Cmd>vsplit<CR>', { desc = 'Vertical split' })
 map('n', '<leader>sh', '<Cmd>split<CR>', { desc = 'Horizontal split' })
 
--- move between splits
-map('n', '<C-h>', '<C-w>h', { desc = 'Move to left split' })
-map('n', '<C-j>', '<C-w>j', { desc = 'Move to below split' })
-map('n', '<C-k>', '<C-w>k', { desc = 'Move to above split' })
-map('n', '<C-l>', '<C-w>l', { desc = 'Move to right split' })
+-- move between splits, and on into the neighbouring Zellij pane at the edge
+-- (smart-splits.nvim). Alt+hjkl is Zellij's pane-focus key: when Neovim is
+-- focused, vim-zellij-navigator (zellij config.kdl) passes it through to here.
+-- Ctrl+hjkl does the same from inside Neovim only.
+for key, dir in pairs({ h = 'left', j = 'down', k = 'up', l = 'right' }) do
+  local move = function() require('smart-splits')['move_cursor_' .. dir]() end
+  map('n', '<C-' .. key .. '>', move, { desc = 'Move to ' .. dir .. ' split/pane' })
+  map('n', '<A-' .. key .. '>', move, { desc = 'Move to ' .. dir .. ' split/pane' })
+end
 
 -- telescope mappings
 map('n', '<leader>ff', '<Cmd>Telescope find_files<CR>', { desc = 'Find files' })
@@ -47,9 +51,9 @@ map('n', '<leader>fr', '<Cmd>Telescope oldfiles<CR>', { desc = 'Recent files' })
 map('n', '<leader>u', '<Cmd>UndotreeToggle<CR>', { desc = 'Toggle undo tree' })
 map('n', '<leader>t', '<Cmd>split | terminal<CR>', { desc = 'Open terminal (split)' })
 
--- navigate buffers
-map("n", "<A-l>", "<cmd>BufferNext<CR>", opts)
-map("n", "<A-h>", "<cmd>BufferPrevious<CR>", opts)
+-- navigate buffers (in barbar's tab order; Alt+h/l belongs to split/pane moves)
+map("n", "]b", "<cmd>BufferNext<CR>", opts)
+map("n", "[b", "<cmd>BufferPrevious<CR>", opts)
 
 -- close buffer
 map("n", "<leader>q", "<cmd>BufferClose<CR>", opts)
