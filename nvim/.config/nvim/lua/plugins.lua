@@ -362,5 +362,8 @@ require("lazy").setup({
     end,
   },
 }, {
+  -- Separate from the VSCode set's lazy-lock-vscode.json: lazy rewrites its
+  -- lockfile with only the current spec's plugins, so a shared one flip-flops.
+  lockfile = vim.fn.stdpath("config") .. "/lazy-lock.json",
   checker = { enabled = false },
 })

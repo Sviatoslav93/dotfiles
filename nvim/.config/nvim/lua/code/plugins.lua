@@ -90,5 +90,8 @@ require("lazy").setup({
     },
   },
   {
+    -- Own lockfile: lazy rewrites its lockfile with only the current spec's
+    -- plugins, so sharing standalone's lazy-lock.json would drop either set.
+    lockfile = vim.fn.stdpath("config") .. "/lazy-lock-vscode.json",
     checker = { enabled = false },
   })
